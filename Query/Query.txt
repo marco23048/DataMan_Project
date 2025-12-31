@@ -1,0 +1,153 @@
+postgres_queries = [
+    ##### QUERY 1 ######
+    """ 
+    SELECT *
+    FROM Incidente
+    """,
+    ##### QUERY 2 ######
+    """
+    SELECT i.protocollo
+    FROM Incidente i join veicolo v on i.protocollo=v.protocollo
+    """,
+    ##### QUERY 3 ######
+    """
+    SELECT gruppo, COUNT(*) AS numero_incidenti
+    FROM incidente
+    GROUP BY gruppo
+    ORDER BY gruppo;
+    """,
+    ### QUERY 4 ####
+    """
+    SELECT v.*, i.*, s.*
+FROM Veicolo v
+JOIN Incidente i ON i.protocollo = v.protocollo
+JOIN Strada s ON s.protocollo = i.protocollo
+WHERE v.tipo_veicolo = 'Velocipede';
+    """,
+    
+    ##### QUERY 5 ######
+    """
+    SELECT i.protocollo, p1.idpersona, v.tipo_veicolo
+    FROM incidente AS i
+    JOIN veicolo AS v ON i.protocollo = v.protocollo
+    JOIN persona AS p1 ON i.protocollo = p1.protocollo
+    WHERE v.tipo_veicolo = 'Autovettura privata'
+
+    UNION
+
+    SELECT i.protocollo, p2.idpersona, v.tipo_veicolo
+    FROM incidente AS i
+    JOIN veicolo AS v ON i.protocollo = v.protocollo
+    JOIN persona AS p1 ON i.protocollo = p1.protocollo
+    JOIN persona AS p2 ON p1.protocollo = p2.protocollo AND p1.idpersona <> p2.idpersona
+    WHERE v.tipo_veicolo = 'Autovettura privata'
+
+    UNION
+
+    SELECT i.protocollo, p3.idpersona, v.tipo_veicolo
+    FROM incidente AS i
+    JOIN veicolo AS v ON i.protocollo = v.protocollo
+    JOIN persona AS p1 ON i.protocollo = p1.protocollo
+    JOIN persona AS p2 ON p1.protocollo = p2.protocollo AND p1.idpersona <> p2.idpersona
+    JOIN persona AS p3 ON p2.protocollo = p3.protocollo AND p2.idpersona <> p3.idpersona
+    WHERE v.tipo_veicolo = 'Autovettura privata'
+
+    ORDER BY protocollo;
+
+
+    """,
+
+    #### QUERY 6 ####
+    #Molti join quindi perfoma meglio su neo4j, poichè la condizione nel where non 
+    # è molto restrittiva, e quindi il join fra le varie tabelle è oneroso
+    """
+SELECT i.protocollo, p1.idpersona, v.tipo_veicolo, s.strada1 AS nome_strada
+FROM incidente AS i
+JOIN veicolo AS v ON i.protocollo = v.protocollo
+JOIN persona AS p1 ON i.protocollo = p1.protocollo
+JOIN strada AS s ON i.protocollo = s.protocollo
+WHERE v.tipo_veicolo = 'Autovettura privata'
+
+UNION
+
+SELECT i.protocollo, p2.idpersona, v.tipo_veicolo, s.strada1 AS nome_strada
+FROM incidente AS i
+JOIN veicolo AS v ON i.protocollo = v.protocollo
+JOIN persona AS p1 ON i.protocollo = p1.protocollo
+JOIN persona AS p2 ON p1.protocollo = p2.protocollo AND p1.idpersona <> p2.idpersona
+JOIN strada AS s ON i.protocollo = s.protocollo
+WHERE v.tipo_veicolo = 'Autovettura privata'
+
+UNION
+
+SELECT i.protocollo, p3.idpersona, v.tipo_veicolo, s.strada1 AS nome_strada
+FROM incidente AS i
+JOIN veicolo AS v ON i.protocollo = v.protocollo
+JOIN persona AS p1 ON i.protocollo = p1.protocollo
+JOIN persona AS p2 ON p1.protocollo = p2.protocollo AND p1.idpersona <> p2.idpersona
+JOIN persona AS p3 ON p2.protocollo = p3.protocollo AND p2.idpersona <> p3.idpersona
+JOIN strada AS s ON i.protocollo = s.protocollo
+WHERE v.tipo_veicolo = 'Autovettura privata'
+
+ORDER BY protocollo;
+
+""",
+
+
+    ### QUERY 7
+    #Anche se ci sono molti join potrebbe performare meglio su postgress 
+    #visto che le persone in Prognosi riservata sono "poche" quindi filtra prima di fare il join
+    """
+    SELECT 
+    i.protocollo,
+    p.idpersona,
+    p.tipolesione,
+    v1.tipo_veicolo AS tipoVeicolo_v1,
+    v2.tipo_veicolo AS tipoVeicolo_v2
+    FROM 
+    incidente AS i
+    JOIN 
+    persona AS p ON i.protocollo = p.protocollo AND p.sesso = 'M' AND p.tipolesione = 'Prognosi riservata'
+    JOIN 
+    veicolo AS v1 ON i.protocollo = v1.protocollo
+    JOIN 
+    veicolo AS v2 ON i.protocollo = v2.protocollo
+    JOIN 
+    strada AS s ON v1.protocollo = s.protocollo AND s.fondostradale = 'Asciutto'
+    WHERE 
+    v1.tipo_veicolo <> v2.tipo_veicolo  
+    ORDER BY i.protocollo;
+        """,
+
+    #QUERY 8
+    #Ricerca partendo da un nodo specifico, peforma meglio su neo4j
+    """
+    SELECT i.*, v.*, s.*
+    FROM incidente AS i
+    JOIN veicolo AS v ON i.protocollo = v.protocollo
+    JOIN strada AS s ON v.protocollo = s.protocollo
+    WHERE i.protocollo = '4733221';
+    """,
+
+
+    ###QUERY 9 
+    #Ricerca generica con 3 join, anche se con 3 join performa meglio su 
+    #pgAdmin poichè neo4j è ottimizzato per sfruttare ricerche da un nodo specifico
+    """
+    SELECT i.*, v.*, s.*
+    FROM incidente AS i
+    JOIN veicolo AS v ON i.protocollo = v.protocollo
+    JOIN strada AS s ON v.protocollo = s.protocollo;
+    """
+    
+    ### QUERY 10
+    """
+    SELECT i.*, s.*, v*
+    FROM incidente AS i
+    JOIN strada AS s ON i.protocollo = s.protocollo
+    JOIN veicolo AS v ON i.protocollo = v.protocollo
+    WHERE i.gruppo = '26';
+    """
+    
+  
+]
